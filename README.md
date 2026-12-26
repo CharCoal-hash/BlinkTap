@@ -16,10 +16,10 @@ An Android app (Kotlin) that monitors your front camera for **both-eyes blinks**
   - Floating pill lets you pause/resume, switch `TAP` / `HOLD`, lock/unlock the crosshair, or stop without leaving Geometry Dash.
 - **Built-in calibration & jump tester**: Live front-camera preview, left/right eye openness bars with threshold lines, FPS / inference latency readout, and a jumping GD-style cube to test your timing before playing.
 
-## Setup on Your Android Phone
+## Download & Install on Your Android Phone
 
-1. Download **`BlinkTap-v1.0.0.apk`** (2.4 MB, recommended) from the [Releases](https://github.com/CharCoal-hash/BlinkTap/releases/latest) page and install it (Android 8.0+ / API 26+).
-   - *No Google Play Services?* Grab `BlinkTap-v1.0.0-offline.apk` (43 MB) instead — it bundles the face model inside the APK.
+1. Download **[BlinkTap-v1.0.0.apk](https://github.com/CharCoal-hash/BlinkTap/raw/main/downloads/BlinkTap-v1.0.0.apk)** (**2.4 MB**) directly on your phone and tap to install (Android 8.0+ / API 26+).
+   - *Model note:* Uses Google Play Services ML Kit face detection, so the face model downloads automatically via Play Services on install.
 2. Open **BlinkTap** and enable the three permissions:
    - **Front Camera**
    - **Display Over Other Apps**
