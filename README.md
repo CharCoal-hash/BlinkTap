@@ -1,0 +1,45 @@
+# BlinkTap
+
+An Android app (Kotlin) that monitors your front camera for **both-eyes blinks** and taps (or holds) a chosen spot anywhere on your screen — tuned for **low-latency Geometry Dash** gameplay.
+
+## Features
+
+- **Low-latency blink detection**: Edge-triggered on eye **close** (doesn't wait for your eyes to reopen) using bundled **ML Kit Face Detection** in fast mode (`PERFORMANCE_MODE_FAST`, landmarks/contours disabled, 480×360 analysis frames, `STRATEGY_KEEP_ONLY_LATEST`).
+- **Both eyes together**: Requires both `leftEyeOpenProbability` and `rightEyeOpenProbability` below your threshold, with hysteresis to reject winks, jitter, and uneven shadows.
+- **Two Geometry Dash modes**:
+  - **TAP** (Cube / UFO / Ball / Spider): Fires a crisp tap the instant both eyes close.
+  - **HOLD** (Ship / Wave / Robot): Presses down when both eyes close and smoothly holds using `StrokeDescription.continueStroke(...)` until your eyes open (with automatic face-loss and max-hold safety releases).
+- **Floating crosshair & mini control pill**:
+  - Unlock the crosshair to drag it over any spot in Geometry Dash.
+  - Lock it to make it **100% click-through** (`FLAG_NOT_TOUCHABLE`) so taps land on the game underneath.
+  - Saves **separate portrait and landscape coordinates** automatically.
+  - Floating pill lets you pause/resume, switch `TAP` / `HOLD`, lock/unlock the crosshair, or stop without leaving Geometry Dash.
+- **Built-in calibration & jump tester**: Live front-camera preview, left/right eye openness bars with threshold lines, FPS / inference latency readout, and a jumping GD-style cube to test your timing before playing.
+
+## Setup on Your Android Phone
+
+1. Download **`BlinkTap-v1.0.0.apk`** (2.4 MB, recommended) from the [Releases](https://github.com/CharCoal-hash/BlinkTap/releases/latest) page and install it (Android 8.0+ / API 26+).
+   - *No Google Play Services?* Grab `BlinkTap-v1.0.0-offline.apk` (43 MB) instead — it bundles the face model inside the APK.
+2. Open **BlinkTap** and enable the three permissions:
+   - **Front Camera**
+   - **Display Over Other Apps**
+   - **Accessibility → BlinkTap Gesture Service**
+     - *Android 13+ note*: If the Accessibility toggle is grayed out after sideloading, go to **Settings → Apps → BlinkTap → ⋮ → Allow restricted settings**, then try again.
+3. Tap **START OVERLAY**, test your timing on the jumping cube, and adjust **Blink Sensitivity** so normal blinks trigger cleanly without false hits.
+4. Open **Geometry Dash** (landscape), tap the **Move/Lock icon** on the floating pill, drag the crosshair to where you jump, then tap **Lock** again so touches pass straight through to the game.
+
+## Build & Test
+
+```bash
+gradle testDebugUnitTest assembleRelease
+```
+
+The compact signed APK is written to:
+`app/build/outputs/apk/release/app-release.apk`
+
+## Geometry Dash Tuning Tips
+
+- **Cube / UFO / Ball**: Use **TAP** mode, `1 frame` confirm, `60–80 ms` cooldown, `20–30 ms` press duration.
+- **Ship / Wave**: Switch to **HOLD** mode straight from the floating pill mid-game!
+- **Lighting**: Good front lighting (facing a lamp or window) makes ML Kit's eye probabilities much cleaner and faster.
+- **Glasses glare**: If glare causes false drops, lower **Blink Sensitivity** to `~28–32%` or set **Confirm Frames** to `2`.
