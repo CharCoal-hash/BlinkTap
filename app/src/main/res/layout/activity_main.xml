@@ -168,63 +168,77 @@
                         android:orientation="vertical">
 
                         <LinearLayout
+                            android:id="@+id/rowLeftEye"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:orientation="vertical">
 
-                            <TextView
-                                android:layout_width="0dp"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Left Eye"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
+                                android:orientation="horizontal">
 
-                            <TextView
-                                android:id="@+id/tvLeftEye"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="--%"
-                                android:textColor="@color/text_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Left Eye"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/tvLeftEye"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="--%"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <com.blinktap.app.ui.EyeMeterView
+                                android:id="@+id/meterLeftEye"
+                                android:layout_width="match_parent"
+                                android:layout_height="14dp"
+                                android:layout_marginTop="4dp" />
                         </LinearLayout>
 
-                        <com.blinktap.app.ui.EyeMeterView
-                            android:id="@+id/meterLeftEye"
-                            android:layout_width="match_parent"
-                            android:layout_height="14dp"
-                            android:layout_marginTop="4dp" />
-
                         <LinearLayout
+                            android:id="@+id/rowRightEye"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:orientation="horizontal">
+                            android:orientation="vertical">
 
-                            <TextView
-                                android:layout_width="0dp"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Right Eye"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
+                                android:orientation="horizontal">
 
-                            <TextView
-                                android:id="@+id/tvRightEye"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="--%"
-                                android:textColor="@color/text_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Right Eye"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/tvRightEye"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="--%"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <com.blinktap.app.ui.EyeMeterView
+                                android:id="@+id/meterRightEye"
+                                android:layout_width="match_parent"
+                                android:layout_height="14dp"
+                                android:layout_marginTop="4dp" />
                         </LinearLayout>
-
-                        <com.blinktap.app.ui.EyeMeterView
-                            android:id="@+id/meterRightEye"
-                            android:layout_width="match_parent"
-                            android:layout_height="14dp"
-                            android:layout_marginTop="4dp" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -265,7 +279,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Amber line = close trigger • Cyan line = reopen threshold. Blink both eyes to jump the cube!"
+                    android:text="Amber line = close trigger • Cyan line = reopen threshold. Blink your tracked eye(s) to jump the cube!"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -319,6 +333,50 @@
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:text="HOLD (Ship / Wave)"
+                        android:textSize="12sp" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Tracked Eye(s)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/eyeSelectionToggleGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEyeBoth"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Both"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEyeLeft"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Left Only"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEyeRight"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Right Only"
                         android:textSize="12sp" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 

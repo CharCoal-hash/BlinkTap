@@ -1,15 +1,16 @@
 package com.blinktap.app.detection
 
 import com.blinktap.app.model.BlinkConfig
+import com.blinktap.app.model.EyeSelection
 import com.blinktap.app.model.TriggerMode
 
 enum class BlinkAction {
     NONE,
     /** Fire an immediate short tap (used in TAP mode). */
     TAP,
-    /** Press and hold touch down (used in HOLD mode when both eyes close). */
+    /** Press and hold touch down (used in HOLD mode when the tracked eye(s) close). */
     HOLD_START,
-    /** Release active touch hold (used in HOLD mode when eyes open or face is lost). */
+    /** Release active touch hold (used in HOLD mode when the tracked eye(s) open or face is lost). */
     HOLD_END
 }
 
@@ -18,7 +19,7 @@ enum class BlinkAction {
  *
  * Key design choices:
  * - Edge-triggered on eye CLOSE (fires immediately without waiting for eyes to reopen).
- * - Requires BOTH eyes below [BlinkConfig.closeThreshold] together so winks/shadows don't misfire.
+ * - Supports tracking BOTH eyes together, LEFT eye only, or RIGHT eye only.
  * - Uses hysteresis ([BlinkConfig.openThreshold]) to avoid jitter around a single threshold.
  * - Releases any active hold safely if face tracking drops or exceeds [maxHoldMs].
  */
@@ -48,7 +49,7 @@ class BlinkDetector(
      * @param leftEyeOpen Left eye open probability in `0f..1f`, or `null` if unavailable.
      * @param rightEyeOpen Right eye open probability in `0f..1f`, or `null` if unavailable.
      * @param timestampMs Monotonic timestamp in milliseconds.
-     * @param config Current sensitivity and trigger mode settings.
+     * @param config Current sensitivity, eye selection, and trigger mode settings.
      */
     fun processFrame(
         leftEyeOpen: Float?,
@@ -56,7 +57,13 @@ class BlinkDetector(
         timestampMs: Long,
         config: BlinkConfig
     ): BlinkAction {
-        if (leftEyeOpen == null || rightEyeOpen == null) {
+        val hasRequiredEyes = when (config.eyeSelection) {
+            EyeSelection.BOTH -> leftEyeOpen != null && rightEyeOpen != null
+            EyeSelection.LEFT -> leftEyeOpen != null
+            EyeSelection.RIGHT -> rightEyeOpen != null
+        }
+
+        if (!hasRequiredEyes) {
             closedFrameCount = 0
             if (eyesAreClosed && lastValidFaceMs > 0L &&
                 timestampMs - lastValidFaceMs >= faceLostReleaseMs
@@ -76,11 +83,19 @@ class BlinkDetector(
         val closeThreshold = config.closeThreshold
         val openThreshold = config.openThreshold
 
-        val bothClosed = leftEyeOpen <= closeThreshold && rightEyeOpen <= closeThreshold
-        val bothOpen = leftEyeOpen >= openThreshold && rightEyeOpen >= openThreshold
+        val trackedClosed = when (config.eyeSelection) {
+            EyeSelection.BOTH -> leftEyeOpen!! <= closeThreshold && rightEyeOpen!! <= closeThreshold
+            EyeSelection.LEFT -> leftEyeOpen!! <= closeThreshold
+            EyeSelection.RIGHT -> rightEyeOpen!! <= closeThreshold
+        }
+        val trackedOpen = when (config.eyeSelection) {
+            EyeSelection.BOTH -> leftEyeOpen!! >= openThreshold && rightEyeOpen!! >= openThreshold
+            EyeSelection.LEFT -> leftEyeOpen!! >= openThreshold
+            EyeSelection.RIGHT -> rightEyeOpen!! >= openThreshold
+        }
 
         if (!eyesAreClosed) {
-            if (bothClosed) {
+            if (trackedClosed) {
                 closedFrameCount++
                 if (closedFrameCount >= config.confirmFrames) {
                     val cooldownElapsed = (timestampMs - lastTriggerMs) >= config.cooldownMs
@@ -111,7 +126,7 @@ class BlinkDetector(
                 return BlinkAction.HOLD_END
             }
 
-            if (bothOpen) {
+            if (trackedOpen) {
                 eyesAreClosed = false
                 closedFrameCount = 0
                 holdStartMs = 0L

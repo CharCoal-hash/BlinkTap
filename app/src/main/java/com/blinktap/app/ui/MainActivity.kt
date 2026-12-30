@@ -19,6 +19,7 @@ import com.blinktap.app.R
 import com.blinktap.app.databinding.ActivityMainBinding
 import com.blinktap.app.model.BlinkConfig
 import com.blinktap.app.model.ConfigStore
+import com.blinktap.app.model.EyeSelection
 import com.blinktap.app.model.TriggerMode
 import com.blinktap.app.service.BlinkMonitorService
 import com.blinktap.app.service.TapAccessibilityService
@@ -138,8 +139,21 @@ class MainActivity : AppCompatActivity() {
         binding.modeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked || suppressSliderCallbacks) return@addOnButtonCheckedListener
             val newMode = if (checkedId == R.id.btnModeHold) TriggerMode.HOLD else TriggerMode.TAP
+            BlinkMonitorService.activeService?.resetDetectionState()
             updateConfig { copy(triggerMode = newMode) }
             BlinkMonitorService.activeService?.refreshOverlayAppearance()
+        }
+
+        binding.eyeSelectionToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || suppressSliderCallbacks) return@addOnButtonCheckedListener
+            val selection = when (checkedId) {
+                R.id.btnEyeLeft -> EyeSelection.LEFT
+                R.id.btnEyeRight -> EyeSelection.RIGHT
+                else -> EyeSelection.BOTH
+            }
+            updateConfig { copy(eyeSelection = selection) }
+            applyEyeRowDimming(selection)
+            BlinkMonitorService.activeService?.resetDetectionState()
         }
 
         binding.sliderCloseThreshold.addOnChangeListener { _, value, fromUser ->
@@ -194,11 +208,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyEyeRowDimming(selection: EyeSelection) {
+        binding.rowLeftEye.alpha = if (selection == EyeSelection.RIGHT) 0.35f else 1.0f
+        binding.rowRightEye.alpha = if (selection == EyeSelection.LEFT) 0.35f else 1.0f
+    }
+
     private fun applyConfigToViews(config: BlinkConfig) {
         suppressSliderCallbacks = true
         binding.modeToggleGroup.check(
             if (config.triggerMode == TriggerMode.HOLD) R.id.btnModeHold else R.id.btnModeTap
         )
+        binding.eyeSelectionToggleGroup.check(
+            when (config.eyeSelection) {
+                EyeSelection.LEFT -> R.id.btnEyeLeft
+                EyeSelection.RIGHT -> R.id.btnEyeRight
+                EyeSelection.BOTH -> R.id.btnEyeBoth
+            }
+        )
+        applyEyeRowDimming(config.eyeSelection)
+
         binding.sliderCloseThreshold.value = (config.closeThreshold * 100f).roundToInt().toFloat()
             .coerceIn(10f, 75f)
         binding.tvCloseThreshold.text = "${(config.closeThreshold * 100f).roundToInt()}%"
@@ -262,6 +290,17 @@ class MainActivity : AppCompatActivity() {
                             binding.modeToggleGroup.check(checked)
                             suppressSliderCallbacks = false
                         }
+                        val eyeChecked = when (cfg.eyeSelection) {
+                            EyeSelection.LEFT -> R.id.btnEyeLeft
+                            EyeSelection.RIGHT -> R.id.btnEyeRight
+                            EyeSelection.BOTH -> R.id.btnEyeBoth
+                        }
+                        if (binding.eyeSelectionToggleGroup.checkedButtonId != eyeChecked) {
+                            suppressSliderCallbacks = true
+                            binding.eyeSelectionToggleGroup.check(eyeChecked)
+                            suppressSliderCallbacks = false
+                        }
+                        applyEyeRowDimming(cfg.eyeSelection)
                     }
                 }
                 launch {
@@ -272,14 +311,14 @@ class MainActivity : AppCompatActivity() {
                             closeThresh = cfg.closeThreshold,
                             openThresh = cfg.openThreshold,
                             detected = snap.faceDetected,
-                            eyesClosed = snap.eyesClosed
+                            eyesClosed = snap.eyesClosed && cfg.eyeSelection != EyeSelection.RIGHT
                         )
                         binding.meterRightEye.update(
                             probability = snap.rightEyeOpen,
                             closeThresh = cfg.closeThreshold,
                             openThresh = cfg.openThreshold,
                             detected = snap.faceDetected,
-                            eyesClosed = snap.eyesClosed
+                            eyesClosed = snap.eyesClosed && cfg.eyeSelection != EyeSelection.LEFT
                         )
                         binding.tvLeftEye.text =
                             if (snap.faceDetected) "${(snap.leftEyeOpen * 100f).roundToInt()}%" else "--%"
@@ -288,12 +327,17 @@ class MainActivity : AppCompatActivity() {
                         binding.tvStats.text =
                             if (AppState.serviceRunning.value) "${snap.fps} fps • ${snap.inferenceMs} ms"
                             else "-- fps • -- ms"
+                        val trackingLabel = when (cfg.eyeSelection) {
+                            EyeSelection.BOTH -> "Tracking both eyes"
+                            EyeSelection.LEFT -> "Tracking left eye"
+                            EyeSelection.RIGHT -> "Tracking right eye"
+                        }
                         binding.tvFaceState.text = when {
                             !AppState.serviceRunning.value -> "Tap Start Overlay to begin"
                             AppState.monitoringPaused.value -> "Paused"
                             !snap.faceDetected -> "No face detected"
                             snap.eyesClosed -> "BLINK DETECTED!"
-                            else -> "Tracking both eyes"
+                            else -> trackingLabel
                         }
                         binding.tvFaceState.setTextColor(
                             ContextCompat.getColor(

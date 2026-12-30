@@ -1,6 +1,7 @@
 package com.blinktap.app.detection
 
 import com.blinktap.app.model.BlinkConfig
+import com.blinktap.app.model.EyeSelection
 import com.blinktap.app.model.TriggerMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,5 +106,47 @@ class BlinkDetectorTest {
         assertEquals(BlinkAction.NONE, detector.processFrame(0.1f, 0.1f, 1400L, holdConfig))
         assertEquals(BlinkAction.HOLD_END, detector.processFrame(0.1f, 0.1f, 1500L, holdConfig))
         assertFalse(detector.isClosed)
+    }
+
+    @Test
+    fun leftEyeOnly_tracksOnlyLeftEye() {
+        val detector = BlinkDetector(faceLostReleaseMs = 200L)
+        val cfg = holdConfig.copy(eyeSelection = EyeSelection.LEFT)
+
+        // Right eye closing alone is ignored
+        assertEquals(BlinkAction.NONE, detector.processFrame(0.9f, 0.05f, 100L, cfg))
+        assertFalse(detector.isClosed)
+
+        // Left eye closing triggers even if right eye stays open or is null
+        assertEquals(BlinkAction.HOLD_START, detector.processFrame(0.1f, 0.95f, 150L, cfg))
+        assertEquals(BlinkAction.NONE, detector.processFrame(0.1f, null, 400L, cfg))
+        assertTrue(detector.isClosed)
+
+        // Left eye opening releases even if right eye stays closed
+        assertEquals(BlinkAction.HOLD_END, detector.processFrame(0.8f, 0.1f, 450L, cfg))
+        assertFalse(detector.isClosed)
+    }
+
+    @Test
+    fun rightEyeOnly_tracksOnlyRightEye() {
+        val detector = BlinkDetector(faceLostReleaseMs = 200L)
+        val cfg = tapConfig.copy(eyeSelection = EyeSelection.RIGHT)
+
+        // Left eye closing alone is ignored
+        assertEquals(BlinkAction.NONE, detector.processFrame(0.05f, 0.9f, 100L, cfg))
+        assertFalse(detector.isClosed)
+
+        // Right eye closing triggers even if left eye is null
+        assertEquals(BlinkAction.TAP, detector.processFrame(null, 0.1f, 150L, cfg))
+        assertTrue(detector.isClosed)
+
+        // Right eye opening re-arms even if left eye stays closed
+        assertEquals(BlinkAction.NONE, detector.processFrame(0.1f, 0.8f, 200L, cfg))
+        assertFalse(detector.isClosed)
+
+        // Missing right eye after hold triggers safety release in HOLD mode
+        val holdRight = holdConfig.copy(eyeSelection = EyeSelection.RIGHT)
+        assertEquals(BlinkAction.HOLD_START, detector.processFrame(0.9f, 0.1f, 300L, holdRight))
+        assertEquals(BlinkAction.HOLD_END, detector.processFrame(0.9f, null, 550L, holdRight))
     }
 }

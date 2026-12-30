@@ -15,6 +15,19 @@ enum class TriggerMode {
 }
 
 /**
+ * Selects which eye(s) are monitored for blink/wink triggers.
+ *
+ * - [BOTH]: Requires both eyes closed together (rejects single-eye winks).
+ * - [LEFT]: Tracks only the left eye (ignores right eye).
+ * - [RIGHT]: Tracks only the right eye (ignores left eye).
+ */
+enum class EyeSelection {
+    BOTH,
+    LEFT,
+    RIGHT
+}
+
+/**
  * Normalized screen position (0f..1f) for a single orientation so the target stays
  * aligned when switching between the portrait setup app and landscape Geometry Dash.
  */
@@ -25,6 +38,8 @@ data class NormalizedPoint(
 
 data class BlinkConfig(
     val triggerMode: TriggerMode = TriggerMode.TAP,
+    /** Which eye(s) must close to trigger input. */
+    val eyeSelection: EyeSelection = EyeSelection.BOTH,
     /** Eye-open probability at or below which an eye counts as closed. */
     val closeThreshold: Float = 0.38f,
     /** Extra margin above [closeThreshold] required to re-arm (hysteresis). */
@@ -61,8 +76,13 @@ class ConfigStore(context: Context) {
         val mode = runCatching { TriggerMode.valueOf(modeName ?: TriggerMode.TAP.name) }
             .getOrDefault(TriggerMode.TAP)
 
+        val eyeName = prefs.getString(KEY_EYE_SELECTION, EyeSelection.BOTH.name)
+        val eyeSelection = runCatching { EyeSelection.valueOf(eyeName ?: EyeSelection.BOTH.name) }
+            .getOrDefault(EyeSelection.BOTH)
+
         return BlinkConfig(
             triggerMode = mode,
+            eyeSelection = eyeSelection,
             closeThreshold = prefs.getFloat(KEY_CLOSE_THRESHOLD, 0.38f).coerceIn(0.10f, 0.75f),
             hysteresisGap = prefs.getFloat(KEY_HYSTERESIS_GAP, 0.18f).coerceIn(0.05f, 0.45f),
             confirmFrames = prefs.getInt(KEY_CONFIRM_FRAMES, 1).coerceIn(1, 5),
@@ -92,6 +112,7 @@ class ConfigStore(context: Context) {
     fun save(config: BlinkConfig) {
         prefs.edit()
             .putString(KEY_MODE, config.triggerMode.name)
+            .putString(KEY_EYE_SELECTION, config.eyeSelection.name)
             .putFloat(KEY_CLOSE_THRESHOLD, config.closeThreshold)
             .putFloat(KEY_HYSTERESIS_GAP, config.hysteresisGap)
             .putInt(KEY_CONFIRM_FRAMES, config.confirmFrames)
@@ -113,6 +134,7 @@ class ConfigStore(context: Context) {
     companion object {
         private const val PREFS_NAME = "blinktap_config"
         private const val KEY_MODE = "trigger_mode"
+        private const val KEY_EYE_SELECTION = "eye_selection"
         private const val KEY_CLOSE_THRESHOLD = "close_threshold"
         private const val KEY_HYSTERESIS_GAP = "hysteresis_gap"
         private const val KEY_CONFIRM_FRAMES = "confirm_frames"

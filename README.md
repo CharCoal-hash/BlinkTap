@@ -5,10 +5,10 @@ An Android app (Kotlin) that monitors your front camera for **both-eyes blinks**
 ## Features
 
 - **Low-latency blink detection**: Edge-triggered on eye **close** (doesn't wait for your eyes to reopen) using bundled **ML Kit Face Detection** in fast mode (`PERFORMANCE_MODE_FAST`, landmarks/contours disabled, 480×360 analysis frames, `STRATEGY_KEEP_ONLY_LATEST`).
-- **Both eyes together**: Requires both `leftEyeOpenProbability` and `rightEyeOpenProbability` below your threshold, with hysteresis to reject winks, jitter, and uneven shadows.
+- **Selectable tracked eye(s)**: Choose **Both**, **Left Only**, or **Right Only** in the tuning panel (with hysteresis to reject jitter and inactive eye dimming on the live meter).
 - **Two Geometry Dash modes**:
-  - **TAP** (Cube / UFO / Ball / Spider): Fires a crisp tap the instant both eyes close.
-  - **HOLD** (Ship / Wave / Robot): Presses down when both eyes close and smoothly holds using `StrokeDescription.continueStroke(...)` until your eyes open (with automatic face-loss and max-hold safety releases).
+  - **TAP** (Cube / UFO / Ball / Spider): Fires a crisp tap the instant the tracked eye(s) close.
+  - **HOLD** (Ship / Wave / Robot): Presses down when the tracked eye(s) close and smoothly holds using `StrokeDescription.continueStroke(...)` until they open (with automatic face-loss and max-hold safety releases).
 - **Floating crosshair & mini control pill**:
   - Unlock the crosshair to drag it over any spot in Geometry Dash.
   - Lock it to make it **100% click-through** (`FLAG_NOT_TOUCHABLE`) so taps land on the game underneath.
@@ -18,7 +18,7 @@ An Android app (Kotlin) that monitors your front camera for **both-eyes blinks**
 
 ## Download & Install on Your Android Phone
 
-1. Download **[BlinkTap-v1.0.2.apk](https://github.com/CharCoal-hash/BlinkTap/raw/main/downloads/BlinkTap-v1.0.2.apk)** (**6.0 MB**) directly on your phone and tap to install (Android 8.0+ / API 26+).
+1. Download **[BlinkTap-v1.0.3.apk](https://github.com/CharCoal-hash/BlinkTap/raw/main/downloads/BlinkTap-v1.0.3.apk)** (**6.0 MB**) directly on your phone and tap to install (Android 8.0+ / API 26+).
    - *Model note:* Uses Google Play Services ML Kit face detection, so the face model downloads automatically via Play Services on install.
 2. Open **BlinkTap** and enable the three permissions:
    - **Front Camera**

@@ -139,6 +139,17 @@ class BlinkMonitorService : LifecycleService() {
         }
     }
 
+    fun resetDetectionState() {
+        TapAccessibilityService.instance?.forceReleaseHold()
+        if (::blinkAnalyzer.isInitialized) {
+            blinkAnalyzer.resetState()
+        }
+        if (::overlayController.isInitialized) {
+            overlayController.setTargetPressed(false)
+        }
+        updateNotification()
+    }
+
     private fun startCamera() {
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
@@ -325,11 +336,17 @@ class BlinkMonitorService : LifecycleService() {
         )
 
         val paused = AppState.monitoringPaused.value
-        val modeLabel = AppState.config.value.triggerMode.name
+        val config = AppState.config.value
+        val modeLabel = config.triggerMode.name
+        val eyeLabel = when (config.eyeSelection) {
+            com.blinktap.app.model.EyeSelection.BOTH -> "both eyes"
+            com.blinktap.app.model.EyeSelection.LEFT -> "left eye"
+            com.blinktap.app.model.EyeSelection.RIGHT -> "right eye"
+        }
         val statusText = if (paused) {
             "Paused • Tap Resume to arm"
         } else {
-            "Active ($modeLabel) • Blink both eyes to tap"
+            "Active ($modeLabel) • Blink $eyeLabel to tap"
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
