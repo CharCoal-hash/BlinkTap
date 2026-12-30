@@ -18,7 +18,7 @@ An Android app (Kotlin) that monitors your front camera for **both-eyes blinks**
 
 ## Download & Install on Your Android Phone
 
-1. Download **[BlinkTap-v1.0.1.apk](https://github.com/CharCoal-hash/BlinkTap/raw/main/downloads/BlinkTap-v1.0.1.apk)** (**6.0 MB**) directly on your phone and tap to install (Android 8.0+ / API 26+).
+1. Download **[BlinkTap-v1.0.2.apk](https://github.com/CharCoal-hash/BlinkTap/raw/main/downloads/BlinkTap-v1.0.2.apk)** (**6.0 MB**) directly on your phone and tap to install (Android 8.0+ / API 26+).
    - *Model note:* Uses Google Play Services ML Kit face detection, so the face model downloads automatically via Play Services on install.
 2. Open **BlinkTap** and enable the three permissions:
    - **Front Camera**

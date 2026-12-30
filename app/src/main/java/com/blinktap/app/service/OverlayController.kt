@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -75,7 +76,8 @@ class OverlayController(
         if (isShowing) return
         mainHandler.post {
             if (isShowing) return@post
-            val inflater = LayoutInflater.from(context)
+            val themedContext = ContextThemeWrapper(context, R.style.Theme_BlinkTap)
+            val inflater = LayoutInflater.from(themedContext)
 
             // 1. Target crosshair overlay
             val tView = inflater.inflate(R.layout.overlay_target, null)
